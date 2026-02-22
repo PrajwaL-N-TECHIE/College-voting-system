@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karpagam College Voting System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%);
+            min-height: 100vh;
+        }
+        .hidden-section { display: none !important; }
+        .candidate-card { 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            position: relative;
+        }
+        .candidate-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.7s;
+        }
+        .candidate-card:hover::before {
+            left: 100%;
+        }
+        .candidate-card:hover { 
+            transform: translateY(-10px) scale(1.02); 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .fade-in { 
+            animation: fadeIn 0.6s ease-out; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        .slide-in-left {
+            animation: slideInLeft 0.7s ease-out;
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .slide-in-right {
+            animation: slideInRight 0.7s ease-out;
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .gradient-header {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+        .gradient-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        .gradient-admin {
+            background: linear-gradient(135deg, #065f46 0%, #064e3b 100%);
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .bounce-in {
+            animation: bounceIn 0.8s;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .glow {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+        .check-icon {
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .selected-card {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.3);
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #10b981;
+            opacity: 0;
+            z-index: 1000;
+        }
+        .leaf {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2310b981'%3E%3Cpath d='M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c-.08-.26-.22-.54-.3-.8L7 15l.68-1.32L9.5 12l1.36 2.23L12 15.5l1.46-2.27L15 12l1.19 1.56.68 1.33 1.41-3.41c.14.33.3.67.48 1 .31.59.65 1.15 1 1.67l.95 2.31 1.89-.66C19.8 14.17 19 8 17 8z'/%3E%3C/svg%3E");
+            opacity: 0;
+            z-index: 10;
+        }
+        .progress-bar {
+            transition: width 1.5s ease-in-out;
+        }
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid #10b981;
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .15em;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #10b981; }
+        }
+        
+        /* FIX: Ensure input text is visible */
+        input, select, textarea {
+            color: #1f2937 !important; /* gray-800 */
+            background-color: white !important;
+        }
+        
+        input::placeholder, textarea::placeholder {
+            color: #6b7280 !important; /* gray-500 */
+        }
+        
+        /* Ensure all form inputs have proper contrast */
+        .form-input {
+            color: #1f2937 !important;
+            background-color: white !important;
+            border: 1px solid #d1d5db !important;
+        }
+
+        /* Candidate image styling */
+        .candidate-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            object-position: center;
+        }
+        
+        .candidate-avatar {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 50%;
+            border: 3px solid #10b981;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-gray-800">
+
+    <!-- Header -->
+    <header class="gradient-header text-white shadow-2xl sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-5 flex flex-col md:flex-row items-center justify-between">
+            <div class="flex items-center space-x-4 mb-3 md:mb-0 bounce-in">
+                <div class="bg-white p-3 rounded-full shadow-lg floating">
+                    <i class="fas fa-graduation-cap text-emerald-700 text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold leading-none uppercase tracking-wide">Karpagam College</h1>
+                    <p class="text-xs text-emerald-200 tracking-wider mt-1">Arts and Science Election Portal</p>
+                </div>
+            </div>
+            <div id="user-info" class="hidden-section text-sm bg-emerald-800 bg-opacity-80 px-5 py-2 rounded-full border border-emerald-600 flex items-center shadow-lg slide-in-right">
+                <i class="fas fa-user-circle mr-2"></i>
+                <span id="user-name-display" class="font-semibold"></span>
+                <span id="admin-badge" class="hidden-section ml-2 bg-amber-500 text-xs px-3 py-1 rounded-full uppercase font-bold">Admin</span>
+                <button onclick="logout()" class="ml-4 text-emerald-200 hover:text-white transition-colors duration-300 text-xs flex items-center">
+                    <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-10 flex-grow flex flex-col items-center justify-center w-full">
+
+        <!-- 1. STUDENT LOGIN SECTION -->
+        <div id="login-section" class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border-0 fade-in">
+            <div class="gradient-header p-8 text-center text-white relative overflow-hidden">
+                <div class="absolute -top-12 -right-12 w-24 h-24 rounded-full bg-white opacity-10"></div>
+                <div class="absolute -bottom-12 -left-12 w-28 h-28 rounded-full bg-white opacity-10"></div>
+                <div class="floating">
+                    <i class="fas fa-vote-yea text-5xl mb-4 opacity-90"></i>
+                </div>
+                <h2 class="text-3xl font-bold mb-2">Student Vote Login</h2>
+                <p class="text-emerald-200 text-sm">Valid ID Required</p>
+            </div>
+            
+            <form id="login-form" class="p-8 space-y-6">
+                <div id="login-error" class="hidden-section p-4 bg-red-50 text-red-700 text-sm rounded-xl flex items-center border border-red-200 slide-in-left">
+                    <i class="fas fa-exclamation-circle mr-3 text-lg"></i> 
+                    <span id="login-error-msg"></span>
+                </div>
+                
+                <div class="slide-in-right">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Register Number</label>
+                    <div class="relative">
+                        <i class="fas fa-id-card absolute left-4 top-3.5 text-gray-400"></i>
+                        <input type="text" id="regNo" required class="form-input pl-12 w-full p-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition uppercase shadow-sm" placeholder="e.g. 21UCS101">
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 ml-1">Try: 21UCS101, 21ENG201, 21COM301</p>
+                </div>
+
+                <!-- NEW DOB FIELD -->
+                <div class="slide-in-left">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Date of Birth</label>
+                    <div class="relative">
+                        <i class="fas fa-calendar-alt absolute left-4 top-3.5 text-gray-400"></i>
+                        <input type="date" id="dob" required class="form-input pl-12 w-full p-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition shadow-sm">
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 ml-1">Format: YYYY-MM-DD (e.g., 2000-05-15)</p>
+                </div>
+
+                <div class="bg-emerald-50 p-5 rounded-xl border border-emerald-200 shadow-sm slide-in-left">
+                    <label class="block text-sm font-semibold text-gray-700 mb-3">Security Captcha</label>
+                    <div class="flex items-center space-x-4">
+                        <div id="captcha-display" class="bg-emerald-100 px-5 py-3 rounded-xl font-mono font-bold text-xl text-emerald-800 tracking-wider select-none shadow-inner">
+                            ? + ? = ?
+                        </div>
+                        <input type="number" id="captcha-input" required class="form-input w-24 p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 text-center font-bold shadow-sm" placeholder="0">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full gradient-success hover:opacity-90 text-white font-bold py-4 rounded-xl shadow-lg transition-all duration-300 flex justify-center items-center pulse">
+                    Verify & Enter <i class="fas fa-arrow-right ml-3 transition-transform duration-300 group-hover:translate-x-1"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- 2. ADMIN LOGIN SECTION -->
+        <div id="admin-login-section" class="hidden-section w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden border-0 fade-in">
+            <div class="gradient-admin p-8 text-center text-white relative overflow-hidden">
+                <div class="absolute -top-12 -right-12 w-24 h-24 rounded-full bg-white opacity-10"></div>
+                <div class="absolute -bottom-12 -left-12 w-28 h-28 rounded-full bg-white opacity-10"></div>
+                <div class="floating">
+                    <i class="fas fa-user-shield text-5xl mb-4 opacity-90"></i>
+                </div>
+                <h2 class="text-3xl font-bold mb-2">Admin Portal</h2>
+                <p class="text-emerald-300 text-sm">Restricted Access</p>
+            </div>
+            <form id="admin-form" class="p-8 space-y-6">
+                <div id="admin-error" class="hidden-section p-4 bg-red-50 text-red-700 text-sm rounded-xl border border-red-200 slide-in-left">Invalid Credentials</div>
+                
+                <div class="slide-in-right">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-4 top-3.5 text-gray-400"></i>
+                        <input type="text" id="admin-user" class="form-input pl-12 w-full p-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 shadow-sm" placeholder="admin">
+                    </div>
+                </div>
+                
+                <div class="slide-in-left">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-4 top-3.5 text-gray-400"></i>
+                        <input type="password" id="admin-pass" class="form-input pl-12 w-full p-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-700 focus:border-emerald-700 shadow-sm" placeholder="admin123">
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full gradient-admin hover:opacity-90 text-white font-bold py-4 rounded-xl shadow-lg transition-all duration-300 pulse">Login</button>
+                <button type="button" onclick="showStudentLogin()" class="w-full text-sm text-gray-500 hover:text-emerald-600 transition-colors duration-200 flex items-center justify-center">
+                    <i class="fas fa-arrow-left mr-2"></i> Back to Student Login
+                </button>
+            </form>
+        </div>
+
+        <!-- 3. VOTING BALLOT SECTION -->
+        <div id="voting-section" class="hidden-section max-w-5xl w-full fade-in">
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 border-l-8 border-emerald-600 flex flex-col md:flex-row justify-between items-start md:items-center bounce-in">
+                <div class="mb-4 md:mb-0">
+                    <h2 class="text-2xl font-bold text-gray-800">Welcome, <span id="voter-name" class="text-emerald-700 typewriter">Student</span></h2>
+                    <p class="text-gray-600 mt-2">Cast your vote carefully. This action cannot be undone.</p>
+                </div>
+                <div class="bg-emerald-100 text-emerald-800 px-5 py-3 rounded-xl font-mono font-bold text-lg shadow-sm floating" id="voter-reg-display"></div>
+            </div>
+
+            <div id="candidates-container" class="grid md:grid-cols-3 gap-8 mb-10">
+                <!-- Candidates will be loaded dynamically -->
+                <div class="text-center col-span-3 py-12">
+                    <i class="fas fa-spinner fa-spin text-4xl text-emerald-600 mb-4"></i>
+                    <p class="text-gray-600">Loading candidates...</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-8 slide-in-left">
+                <label class="block text-lg font-semibold text-gray-800 mb-4">Reason for your choice <span class="text-gray-500 font-normal text-base">(Required)</span></label>
+                <textarea id="vote-reason" rows="3" class="form-input w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-sm" placeholder="I am voting for this candidate because..."></textarea>
+            </div>
+
+            <div class="flex justify-end slide-in-right">
+                <button id="submit-vote-btn" onclick="submitVote()" disabled class="bg-gray-400 text-white font-bold py-4 px-10 rounded-xl shadow-lg transition-all duration-300 cursor-not-allowed flex items-center">
+                    Confirm Vote <i class="fas fa-check-circle ml-3 text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. WAITING SCREEN (Results Hidden) -->
+        <div id="waiting-section" class="hidden-section max-w-2xl w-full text-center fade-in">
+            <div class="bg-white rounded-2xl shadow-2xl p-12 border-t-8 border-emerald-500 relative overflow-hidden">
+                <!-- Animated leaves in background -->
+                <div class="leaf" style="top: 10%; left: 5%; animation: floating 8s ease-in-out infinite 0.5s;"></div>
+                <div class="leaf" style="top: 20%; right: 10%; animation: floating 10s ease-in-out infinite 1s;"></div>
+                <div class="leaf" style="bottom: 15%; left: 15%; animation: floating 9s ease-in-out infinite 1.5s;"></div>
+                
+                <div class="bg-gradient-to-r from-emerald-100 to-green-200 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-8 shadow-md bounce-in">
+                    <i class="fas fa-check text-emerald-600 text-5xl"></i>
+                </div>
+                <h2 class="text-4xl font-bold text-gray-800 mb-4 typewriter">Vote Recorded Successfully!</h2>
+                <p class="text-gray-600 text-xl mb-8">Thank you, <span id="waiting-voter-name" class="font-semibold text-emerald-700"></span>. Your voice has been heard.</p>
+                
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 shadow-sm slide-in-left">
+                    <i class="fas fa-clock text-emerald-500 text-3xl mb-4 floating"></i>
+                    <h3 class="font-bold text-emerald-900 text-xl mb-2">Results Pending</h3>
+                    <p class="text-emerald-700">The election results will be displayed here once officially announced by the administrator.</p>
+                </div>
+                <button onclick="location.reload()" class="mt-8 text-gray-500 hover:text-emerald-600 transition-colors duration-200 flex items-center justify-center mx-auto pulse">
+                    <i class="fas fa-sync-alt mr-2"></i> Refresh Status
+                </button>
+            </div>
+        </div>
+
+        <!-- 5. RESULTS DASHBOARD (Public or Admin) -->
+        <div id="results-section" class="hidden-section max-w-4xl w-full fade-in">
+            <!-- Admin Controls -->
+            <div id="admin-controls" class="hidden-section gradient-admin text-white rounded-2xl p-8 mb-8 shadow-xl bounce-in">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                    <div class="mb-4 md:mb-0">
+                        <h3 class="font-bold text-xl mb-1"><i class="fas fa-cogs mr-3 floating"></i> Admin Controls</h3>
+                        <p class="text-emerald-300 text-sm">Manage Election Visibility</p>
+                    </div>
+                    <div class="flex flex-col md:flex-row items-start md:items-center space-y-2 md:space-y-0 md:space-x-4">
+                        <span class="text-sm text-emerald-300">Result Status:</span>
+                        <button id="toggle-results-btn" onclick="toggleResults()" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-3 rounded-xl font-bold text-sm transition-all duration-300 shadow-md flex items-center pulse">
+                            <i class="fas fa-eye-slash mr-2"></i> Results Hidden
+                        </button>
+                    </div>
+                </div>
+
+                <!-- NEW: Report and Reset Buttons -->
+                <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4 mb-6">
+                    <button onclick="downloadReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-bold transition flex items-center justify-center">
+                        <i class="fas fa-download mr-2"></i> Download Report
+                    </button>
+                    <button onclick="resetSystem()" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold transition flex items-center justify-center">
+                        <i class="fas fa-trash-alt mr-2"></i> Reset System
+                    </button>
+                </div>
+
+                <!-- UPDATED: Candidate Management with image upload -->
+                <div class="mt-6 bg-white rounded-2xl p-6 shadow-lg">
+                    <h4 class="font-bold text-lg text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-users mr-2 text-emerald-600"></i> Candidate Management
+                    </h4>
+                    
+                    <!-- Add Candidate Form -->
+                    <div class="bg-gray-50 p-6 rounded-xl mb-6 border border-gray-200">
+                        <h5 class="font-bold text-gray-700 mb-4 flex items-center">
+                            <i class="fas fa-user-plus mr-2 text-emerald-600"></i> Add New Candidate
+                        </h5>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <!-- Candidate ID -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-semibold text-gray-700">
+                                    Candidate ID <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" id="new-candidate-id" placeholder="e.g., c4, c5" 
+                                       class="form-input w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white text-gray-800">
+                                <p class="text-xs text-gray-500">Unique identifier for the candidate</p>
+                            </div>
+                            
+                            <!-- Candidate Name -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-semibold text-gray-700">
+                                    Candidate Name <span class="text-red-500">*</span>
+                                </label>
+                                <input type="text" id="new-candidate-name" placeholder="Enter full name" 
+                                       class="form-input w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white text-gray-800">
+                                <p class="text-xs text-gray-500">Full name of the candidate</p>
+                            </div>
+                            
+                            <!-- Department -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-semibold text-gray-700">
+                                    Department <span class="text-red-500">*</span>
+                                </label>
+                                <select id="new-candidate-dept" class="form-input w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white text-gray-800">
+                                    <option value="" class="text-gray-500">Select Department</option>
+                                    <option value="CS" class="text-gray-800">Computer Science</option>
+                                    <option value="English" class="text-gray-800">English</option>
+                                    <option value="Commerce" class="text-gray-800">Commerce</option>
+                                    <option value="Mathematics" class="text-gray-800">Mathematics</option>
+                                    <option value="Physics" class="text-gray-800">Physics</option>
+                                    <option value="Chemistry" class="text-gray-800">Chemistry</option>
+                                </select>
+                                <p class="text-xs text-gray-500">Candidate's department</p>
+                            </div>
+                            
+                            <!-- Description -->
+                            <div class="space-y-2">
+                                <label class="block text-sm font-semibold text-gray-700">
+                                    Description
+                                </label>
+                                <input type="text" id="new-candidate-desc" placeholder="Candidate's mission statement or slogan" 
+                                       class="form-input w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white text-gray-800">
+                                <p class="text-xs text-gray-500">Brief description of candidate's platform</p>
+                            </div>
+                            
+                            <!-- Image URL -->
+                            <div class="md:col-span-2 space-y-2">
+                                <label class="block text-sm font-semibold text-gray-700">
+                                    Candidate Image URL <span class="text-blue-500">(Recommended)</span>
+                                </label>
+                                <input type="text" id="new-candidate-image" placeholder="https://images.unsplash.com/photo-..." 
+                                       class="form-input w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white text-gray-800">
+                                <p class="text-xs text-gray-500">
+                                    Paste Unsplash image URL or use demo images below:<br>
+                                    • <a href="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face" target="_blank" class="text-blue-600 hover:underline">Male Candidate</a> |
+                                    • <a href="https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400&h=400&fit=crop&crop=face" target="_blank" class="text-blue-600 hover:underline">Female Candidate</a> |
+                                    • <a href="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face" target="_blank" class="text-blue-600 hover:underline">Male Candidate 2</a>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Add Candidate Button -->
+                        <button onclick="addCandidate()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center shadow-md hover:shadow-lg">
+                            <i class="fas fa-plus-circle mr-2"></i> Add Candidate
+                        </button>
+                    </div>
+                    
+                    <!-- Current Candidates Section -->
+                    <div class="border-t pt-6">
+                        <h5 class="font-bold text-gray-700 mb-4 flex items-center">
+                            <i class="fas fa-list mr-2 text-emerald-600"></i> Current Candidates
+                        </h5>
+                        
+                        <div id="candidates-list" class="space-y-3 max-h-96 overflow-y-auto p-2">
+                            <div class="text-center text-gray-500 py-8" id="loading-candidates">
+                                <i class="fas fa-spinner fa-spin text-2xl mb-2"></i>
+                                <p>Loading candidates...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-8 text-center border-t-8 border-emerald-600">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2 typewriter">Live Election Results</h2>
+                <p class="text-gray-500 text-lg mb-8">Real-time vote counting</p>
+
+                <div id="results-container" class="space-y-8 text-left p-6 bg-emerald-50 rounded-2xl">
+                    <!-- Results Injected Here -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center text-gray-500 text-sm py-8 bg-white mt-8">
+        <p>&copy; 2025 Karpagam College of Arts and Science.</p>
+        <button onclick="showAdminLogin()" class="mt-3 text-xs text-gray-400 hover:text-emerald-600 transition-colors duration-200 flex items-center justify-center mx-auto">
+            <i class="fas fa-lock mr-1"></i> Admin Access
+        </button>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State ---
+        let captchaAnswer = 0;
+        let selectedCandidateId = null;
+        let currentUser = null;
+        let isAdmin = false;
+        let CANDIDATES = {}; // Will be loaded dynamically
+
+        // Default images for demo
+        const DEFAULT_IMAGES = {
+            'c1': 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face',
+            'c2': 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400&h=400&fit=crop&crop=face',
+            'c3': 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face'
+        };
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initCaptcha();
+            createLeaves();
+        });
+
+        function initCaptcha() {
+            const n1 = Math.floor(Math.random() * 10) + 1;
+            const n2 = Math.floor(Math.random() * 10) + 1;
+            captchaAnswer = n1 + n2;
+            document.getElementById('captcha-display').innerText = `${n1} + ${n2} = ?`;
+            document.getElementById('captcha-input').value = '';
+        }
+
+        function createLeaves() {
+            const container = document.createElement('div');
+            container.id = 'leaves-container';
+            container.className = 'fixed top-0 left-0 w-full h-full pointer-events-none z-0';
+            document.body.appendChild(container);
+            
+            for (let i = 0; i < 15; i++) {
+                const leaf = document.createElement('div');
+                leaf.className = 'leaf';
+                leaf.style.left = `${Math.random() * 100}%`;
+                leaf.style.top = `${Math.random() * 100}%`;
+                leaf.style.animationDelay = `${Math.random() * 10}s`;
+                leaf.style.animationDuration = `${8 + Math.random() * 7}s`;
+                container.appendChild(leaf);
+            }
+        }
+
+        function createConfetti() {
+            const colors = ['#10b981', '#059669', '#047857', '#065f46', '#ecfdf5'];
+            const container = document.createElement('div');
+            container.id = 'confetti-container';
+            container.className = 'fixed top-0 left-0 w-full h-full pointer-events-none z-50';
+            document.body.appendChild(container);
+            
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.top = `${Math.random() * 100}%`;
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                confetti.style.width = `${5 + Math.random() * 10}px`;
+                confetti.style.height = `${5 + Math.random() * 10}px`;
+                container.appendChild(confetti);
+                
+                // Animate confetti
+                setTimeout(() => {
+                    confetti.style.opacity = '1';
+                    confetti.style.transition = 'all 1s ease-out';
+                    confetti.style.transform = `translateY(${window.innerHeight}px) rotate(${Math.random() * 720}deg)`;
+                }, 10);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, 2000);
+            }
+            
+            // Remove container after animation completes
+            setTimeout(() => {
+                container.remove();
+            }, 2500);
+        }
+
+        // --- Navigation Functions ---
+        function showAdminLogin() {
+            document.getElementById('login-section').classList.add('hidden-section');
+            document.getElementById('admin-login-section').classList.remove('hidden-section');
+            window.scrollTo(0,0);
+        }
+
+        function showStudentLogin() {
+            document.getElementById('admin-login-section').classList.add('hidden-section');
+            document.getElementById('login-section').classList.remove('hidden-section');
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            location.reload();
+        }
+
+        // --- Student Login ---
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const regNo = document.getElementById('regNo').value.toUpperCase();
+            const dob = document.getElementById('dob').value;
+            const captchaInput = parseInt(document.getElementById('captcha-input').value);
+
+            if (captchaInput !== captchaAnswer) {
+                showError('login-error', 'Incorrect Captcha.');
+                initCaptcha();
+                return;
+            }
+
+            if (!dob) {
+                showError('login-error', 'Please enter your Date of Birth.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ regNo, dob })
+                });
+                
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentUser = { regNo, name: data.name };
+                    document.getElementById('user-name-display').innerText = data.name;
+                    document.getElementById('voter-name').innerText = data.name;
+                    document.getElementById('voter-reg-display').innerText = regNo;
+                    document.getElementById('waiting-voter-name').innerText = data.name;
+                    
+                    document.getElementById('login-section').classList.add('hidden-section');
+                    document.getElementById('user-info').classList.remove('hidden-section');
+
+                    if (data.hasVoted) {
+                        if (data.resultsPublic) {
+                            loadResults();
+                        } else {
+                            document.getElementById('waiting-section').classList.remove('hidden-section');
+                        }
+                    } else {
+                        document.getElementById('voting-section').classList.remove('hidden-section');
+                        loadCandidatesForVoting();
+                    }
+                } else {
+                    showError('login-error', data.error || 'Login failed');
+                    initCaptcha();
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Backend not connected in this preview. Please run app.py locally.");
+            }
+        });
+
+        // --- Admin Login ---
+        document.getElementById('admin-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const u = document.getElementById('admin-user').value;
+            const p = document.getElementById('admin-pass').value;
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u, password: p })
+                });
+
+                if (response.ok) {
+                    isAdmin = true;
+                    document.getElementById('admin-login-section').classList.add('hidden-section');
+                    document.getElementById('user-info').classList.remove('hidden-section');
+                    document.getElementById('user-name-display').innerText = "Administrator";
+                    document.getElementById('admin-badge').classList.remove('hidden-section');
+                    
+                    document.getElementById('admin-controls').classList.remove('hidden-section');
+                    loadResults(); // Admin always sees results
+                } else {
+                    document.getElementById('admin-error').classList.remove('hidden-section');
+                }
+            } catch(err) {
+                alert("Backend error.");
+            }
+        });
+
+        // --- Enhanced Candidate Management Functions ---
+        async function loadCandidatesForVoting() {
+            try {
+                const response = await fetch('/api/admin/candidates');
+                const candidates = await response.json();
+                
+                CANDIDATES = {};
+                const container = document.getElementById('candidates-container');
+                
+                if (candidates.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center col-span-3 py-12 bg-gray-50 rounded-xl">
+                            <i class="fas fa-users text-4xl text-gray-300 mb-4"></i>
+                            <p class="text-gray-600">No candidates available for voting.</p>
+                            <p class="text-sm text-gray-500 mt-2">Please contact administrator.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = candidates.map(candidate => {
+                    CANDIDATES[candidate.id] = {
+                        name: candidate.name,
+                        dept: candidate.dept,
+                        image_path: candidate.image_path
+                    };
+                    
+                    // Use candidate's image if available, otherwise use default or placeholder
+                    const imageUrl = candidate.image_path || DEFAULT_IMAGES[candidate.id] || `https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&crop=face&${candidate.id}`;
+                    
+                    return `
+                        <div class="candidate-card cursor-pointer relative overflow-hidden rounded-2xl border-2 border-gray-200 bg-white" onclick="selectCandidate('${candidate.id}', this)">
+                            <div class="h-48 bg-gradient-to-r from-emerald-50 to-green-100 flex items-center justify-center relative overflow-hidden">
+                                <img src="${imageUrl}" alt="${candidate.name}" 
+                                     class="candidate-image absolute inset-0 w-full h-full object-cover">
+                                <div class="absolute top-0 left-0 w-full h-1 bg-emerald-500"></div>
+                                <div class="absolute inset-0 bg-black bg-opacity-20"></div>
+                            </div>
+                            <div class="p-6">
+                                <h3 class="font-bold text-xl text-gray-900 mb-1">${candidate.name}</h3>
+                                <p class="text-xs font-semibold text-emerald-600 uppercase tracking-wide mb-3">${candidate.dept}</p>
+                                <p class="text-sm text-gray-600 italic">${candidate.description || 'No description provided.'}</p>
+                            </div>
+                            <div class="check-icon hidden-section absolute top-4 right-4 bg-emerald-500 text-white rounded-full w-10 h-10 flex items-center justify-center shadow-lg bounce-in">
+                                <i class="fas fa-check text-sm"></i>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error('Error loading candidates:', err);
+                const container = document.getElementById('candidates-container');
+                container.innerHTML = `
+                    <div class="text-center col-span-3 py-12 bg-red-50 rounded-xl border border-red-200">
+                        <i class="fas fa-exclamation-triangle text-4xl text-red-400 mb-4"></i>
+                        <p class="text-red-600">Error loading candidates</p>
+                        <p class="text-sm text-red-500 mt-2">Please try refreshing the page</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function loadCandidates() {
+            try {
+                const response = await fetch('/api/admin/candidates');
+                const candidates = await response.json();
+                
+                const container = document.getElementById('candidates-list');
+                
+                if (candidates.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center text-gray-500 py-8 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
+                            <i class="fas fa-users text-4xl mb-3 text-gray-300"></i>
+                            <p class="font-medium text-gray-600">No candidates added yet</p>
+                            <p class="text-sm text-gray-500 mt-2">Start by adding your first candidate using the form above</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = candidates.map(candidate => {
+                    const imageUrl = candidate.image_path || DEFAULT_IMAGES[candidate.id] || `https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face&${candidate.id}`;
+                    
+                    return `
+                    <div class="flex justify-between items-center bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200">
+                        <div class="flex items-center flex-1">
+                            <img src="${imageUrl}" alt="${candidate.name}" class="candidate-avatar mr-4">
+                            <div class="flex-1">
+                                <div class="flex items-center mb-2">
+                                    <span class="font-bold text-gray-800 text-lg">${candidate.name}</span>
+                                    <span class="ml-3 bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">${candidate.id}</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600">
+                                    <span class="bg-gray-100 px-3 py-1 rounded-lg mr-3 flex items-center">
+                                        <i class="fas fa-graduation-cap mr-1 text-emerald-600"></i>
+                                        ${candidate.dept}
+                                    </span>
+                                    <span class="text-gray-500 text-sm">${candidate.description || 'No description provided'}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="deleteCandidate('${candidate.id}')" 
+                                class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition duration-200 ml-4 flex items-center shadow-sm hover:shadow-md">
+                            <i class="fas fa-trash mr-2"></i> Delete
+                        </button>
+                    </div>
+                `}).join('');
+            } catch (err) {
+                console.error('Error loading candidates:', err);
+                const container = document.getElementById('candidates-list');
+                container.innerHTML = `
+                    <div class="text-center text-red-500 py-4 bg-red-50 rounded-xl border border-red-200">
+                        <i class="fas fa-exclamation-triangle text-xl mb-2"></i>
+                        <p class="font-medium">Error loading candidates</p>
+                        <p class="text-sm">Please check your connection and try again</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Enhanced Add Candidate Function with image support
+        async function addCandidate() {
+            const id = document.getElementById('new-candidate-id').value.trim();
+            const name = document.getElementById('new-candidate-name').value.trim();
+            const dept = document.getElementById('new-candidate-dept').value;
+            const desc = document.getElementById('new-candidate-desc').value.trim();
+            const imageUrl = document.getElementById('new-candidate-image').value.trim();
+            
+            // Validation
+            if (!id) {
+                alert('Please enter a Candidate ID (e.g., c4, c5)');
+                document.getElementById('new-candidate-id').focus();
+                return;
+            }
+            
+            if (!name) {
+                alert('Please enter the candidate name');
+                document.getElementById('new-candidate-name').focus();
+                return;
+            }
+            
+            if (!dept) {
+                alert('Please select a department');
+                document.getElementById('new-candidate-dept').focus();
+                return;
+            }
+
+            // Show loading state
+            const button = document.querySelector('button[onclick="addCandidate()"]');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Adding...';
+            button.disabled = true;
+
+            try {
+                const response = await fetch('/api/admin/candidates', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id: id,
+                        name: name,
+                        dept: dept,
+                        description: desc,
+                        image_path: imageUrl || '' // Use provided image URL or empty string
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Success
+                    alert('✅ Candidate added successfully!');
+                    
+                    // Clear form
+                    document.getElementById('new-candidate-id').value = '';
+                    document.getElementById('new-candidate-name').value = '';
+                    document.getElementById('new-candidate-dept').value = '';
+                    document.getElementById('new-candidate-desc').value = '';
+                    document.getElementById('new-candidate-image').value = '';
+                    
+                    // Reload candidates list
+                    loadCandidates();
+                } else {
+                    // Error
+                    alert(`❌ Failed to add candidate: ${result.error || 'Unknown error'}`);
+                }
+            } catch (err) {
+                console.error('Error adding candidate:', err);
+                alert('❌ Network error: Could not add candidate. Please check console.');
+            } finally {
+                // Restore button state
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        // Enhanced Delete Candidate Function
+        async function deleteCandidate(candidateId) {
+            if (!confirm(`Are you sure you want to delete candidate ${candidateId}?\n\nThis action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/candidates/${candidateId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    alert('✅ Candidate deleted successfully!');
+                    loadCandidates();
+                } else {
+                    const error = await response.json();
+                    alert(`❌ ${error.error || 'Failed to delete candidate'}`);
+                }
+            } catch (err) {
+                console.error('Error deleting candidate:', err);
+                alert('❌ Network error: Could not delete candidate.');
+            }
+        }
+
+        // --- Voting Logic ---
+        function selectCandidate(id, el) {
+            selectedCandidateId = id;
+            document.querySelectorAll('.candidate-card').forEach(c => {
+                c.classList.remove('selected-card', 'glow');
+                c.querySelector('.check-icon').classList.add('hidden-section');
+            });
+            el.classList.add('selected-card', 'glow');
+            el.querySelector('.check-icon').classList.remove('hidden-section');
+
+            const btn = document.getElementById('submit-vote-btn');
+            btn.disabled = false;
+            btn.classList.remove('bg-gray-400', 'cursor-not-allowed');
+            btn.classList.add('gradient-success', 'hover:opacity-90', 'pulse');
+        }
+
+        async function submitVote() {
+            const reason = document.getElementById('vote-reason').value;
+            if(!reason.trim()) { 
+                alert("Please provide a reason."); 
+                return; 
+            }
+
+            if (!selectedCandidateId) {
+                alert("Please select a candidate.");
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/vote', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        regNo: currentUser.regNo,
+                        candidateId: selectedCandidateId,
+                        reason: reason
+                    })
+                });
+
+                if(res.ok) {
+                    document.getElementById('voting-section').classList.add('hidden-section');
+                    createConfetti();
+                    setTimeout(() => {
+                        document.getElementById('waiting-section').classList.remove('hidden-section');
+                    }, 500);
+                } else {
+                    alert("Vote failed or already voted.");
+                }
+            } catch(err) { 
+                alert("Network error"); 
+            }
+        }
+
+        // --- Results Logic ---
+        async function loadResults() {
+            try {
+                const url = isAdmin ? '/api/results?admin=true' : '/api/results';
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.status === 'pending') {
+                    document.getElementById('voting-section').classList.add('hidden-section');
+                    document.getElementById('waiting-section').classList.remove('hidden-section');
+                    return;
+                }
+
+                // Load candidates for the chart
+                const candidatesResponse = await fetch('/api/admin/candidates');
+                const candidates = await candidatesResponse.json();
+                
+                // Update the CANDIDATES object
+                CANDIDATES = {};
+                candidates.forEach(candidate => {
+                    CANDIDATES[candidate.id] = {
+                        name: candidate.name,
+                        dept: candidate.dept,
+                        image_path: candidate.image_path
+                    };
+                });
+
+                // Show Results UI
+                document.getElementById('waiting-section').classList.add('hidden-section');
+                document.getElementById('results-section').classList.remove('hidden-section');
+                
+                if(isAdmin) {
+                    updateToggleBtn(data.isPublic);
+                    loadCandidates(); // Load candidate management for admin
+                }
+
+                renderChart(data.counts);
+            } catch(err) { 
+                console.error(err); 
+            }
+        }
+
+        function renderChart(counts) {
+            const total = Object.values(counts).reduce((a, b) => a + b, 0);
+            const container = document.getElementById('results-container');
+            
+            const html = Object.keys(CANDIDATES).map(id => {
+                const count = counts[id] || 0;
+                const pct = total === 0 ? 0 : Math.round((count / total) * 100);
+                const isWinner = Math.max(...Object.values(counts)) === count && total > 0;
+                const imageUrl = CANDIDATES[id].image_path || DEFAULT_IMAGES[id] || `https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=60&h=60&fit=crop&crop=face&${id}`;
+                
+                return `
+                    <div class="mb-6">
+                        <div class="flex justify-between items-end mb-2">
+                            <div class="flex items-center">
+                                <img src="${imageUrl}" alt="${CANDIDATES[id].name}" class="candidate-avatar mr-3">
+                                <div>
+                                    ${isWinner ? '<span class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full mr-3 shadow-sm bounce-in">WINNER</span>' : ''}
+                                    <span class="font-bold text-gray-800 text-lg">${CANDIDATES[id].name}</span>
+                                </div>
+                            </div>
+                            <div class="font-mono font-bold text-gray-700 text-lg slide-in-right">${count} votes</div>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-5 shadow-inner overflow-hidden">
+                            <div class="h-5 rounded-full progress-bar flex items-center justify-end pr-2 text-xs font-bold text-white" 
+                                 style="width: 0%; background: linear-gradient(90deg, #10b981, #059669);"
+                                 data-target="${pct}">
+                                ${pct}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            container.innerHTML = html;
+            
+            // Animate progress bars
+            setTimeout(() => {
+                document.querySelectorAll('.progress-bar').forEach(bar => {
+                    const targetWidth = bar.getAttribute('data-target');
+                    bar.style.width = `${targetWidth}%`;
+                });
+            }, 300);
+        }
+
+        // --- Report and Reset Functions ---
+        async function downloadReport() {
+            try {
+                const response = await fetch('/api/admin/report');
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `election_report_${new Date().toISOString().slice(0,10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+            } catch (err) {
+                alert('Error downloading report');
+            }
+        }
+
+        async function resetSystem() {
+            if (!confirm('WARNING: This will delete ALL votes and reset the system. This action cannot be undone.')) return;
+
+            try {
+                const response = await fetch('/api/admin/reset', {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    alert('System reset successfully!');
+                    location.reload();
+                } else {
+                    alert('Failed to reset system');
+                }
+            } catch (err) {
+                alert('Error resetting system');
+            }
+        }
+
+        // --- Admin Logic ---
+        async function toggleResults() {
+            const btn = document.getElementById('toggle-results-btn');
+            const isCurrentlyHidden = btn.innerText.includes('Hidden');
+            const newStatus = isCurrentlyHidden; // If hidden, make public
+
+            try {
+                const res = await fetch('/api/admin/toggle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ show: newStatus })
+                });
+                const data = await res.json();
+                updateToggleBtn(data.resultsPublic);
+            } catch(err) { alert("Error toggling settings"); }
+        }
+
+        function updateToggleBtn(isPublic) {
+            const btn = document.getElementById('toggle-results-btn');
+            if(isPublic) {
+                btn.className = "bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-bold text-sm transition-all duration-300 shadow-md flex items-center pulse";
+                btn.innerHTML = '<i class="fas fa-eye mr-2"></i> Results Published';
+            } else {
+                btn.className = "bg-amber-500 hover:bg-amber-600 text-white px-5 py-3 rounded-xl font-bold text-sm transition-all duration-300 shadow-md flex items-center pulse";
+                btn.innerHTML = '<i class="fas fa-eye-slash mr-2"></i> Results Hidden';
+            }
+        }
+
+        function showError(id, msg) {
+            const el = document.getElementById(id);
+            el.querySelector('span') ? el.querySelector('span').innerText = msg : el.innerText = msg;
+            el.classList.remove('hidden-section');
+        }
+    </script>
+</body>
+</html>
